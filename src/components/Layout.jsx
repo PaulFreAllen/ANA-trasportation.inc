@@ -14,7 +14,14 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
   const { pathname, search } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0); setOpen(false) }, [pathname, search])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    setOpen(false)
+    const canonical = document.querySelector('link[rel="canonical"]')
+    if (canonical) {
+      canonical.setAttribute('href', `https://ana-transportation.us.com${pathname === '/' ? '/' : pathname}`)
+    }
+  }, [pathname, search])
   useEffect(() => {
     const targets = document.querySelectorAll('.section h2, .card, .path, .steps li, .cta-band .wrap, .note')
     if (!targets.length) return
