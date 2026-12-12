@@ -19,7 +19,8 @@ export default function Layout() {
     setOpen(false)
     const canonical = document.querySelector('link[rel="canonical"]')
     if (canonical) {
-      canonical.setAttribute('href', `https://ana-transportation.us.com${pathname === '/' ? '/' : pathname}`)
+      const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
+      canonical.setAttribute('href', `https://ana-transportation.us.com${cleanPath}`)
     }
   }, [pathname, search])
   useEffect(() => {
