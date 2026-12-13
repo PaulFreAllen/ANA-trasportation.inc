@@ -1,15 +1,22 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { COMPANY } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
+import { getRouteSeo } from '../seo.js'
 
 export function usePageTitle(title) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const { pathname } = useLocation()
   useEffect(() => {
+    const seo = lang === 'en' ? getRouteSeo(pathname) : null
+    if (seo) {
+      document.title = seo.title
+      return
+    }
     document.title = title
       ? t('meta.pageTitle', { title, company: COMPANY.name })
       : t('meta.defaultTitle', { company: COMPANY.name })
-  }, [title, t])
+  }, [title, t, lang, pathname])
 }
 
 export const Eyebrow = ({ children }) => <p className="eyebrow"><i aria-hidden="true" />{children}</p>

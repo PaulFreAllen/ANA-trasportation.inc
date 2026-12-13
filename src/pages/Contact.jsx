@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PageHero, Field, useValidators, usePageTitle } from '../components/ui.jsx'
-import { COMPANY } from '../config.js'
+import { COMPANY, formatCompanyAddress, getCompanyMapsUrl } from '../config.js'
 import { shown } from '../components/Layout.jsx'
 import { useI18n } from '../i18n/I18nContext.jsx'
 
@@ -18,11 +18,13 @@ export default function Contact() {
     setF(prev => ({ ...prev, [k]: val }))
     if (err[k]) setErr(prev => { const next = { ...prev }; delete next[k]; return next })
   }
+  const fullAddress = formatCompanyAddress(COMPANY.address, { includeCountry: true })
+  const mapsUrl = getCompanyMapsUrl(COMPANY.address)
   const details = [
-    [t('contact.phone'), shown(COMPANY.phone, t('contact.hintPhone')), COMPANY.phone ? `tel:${COMPANY.phone.replace(/[^\d+]/g, '')}` : null],
-    [t('contact.email'), shown(COMPANY.email, t('contact.hintEmail')), COMPANY.email ? `mailto:${COMPANY.email}` : null],
-    [t('contact.address'), shown(COMPANY.address, t('contact.hintAddress')), null],
-    [t('contact.hours'), shown(COMPANY.hours, t('contact.hintHours')), null],
+    [t('contact.phone'), shown(COMPANY.phone, t('contact.hintPhone')), COMPANY.phone ? `tel:${COMPANY.phone.replace(/[^\d+]/g, '')}` : null, false],
+    [t('contact.email'), shown(COMPANY.email, t('contact.hintEmail')), COMPANY.email ? `mailto:${COMPANY.email}` : null, false],
+    [t('contact.address'), shown(fullAddress, t('contact.hintAddress')), mapsUrl, true],
+    [t('contact.hours'), shown(COMPANY.hours, t('contact.hintHours')), null, false],
   ].filter(d => d[1])
   function submit(e) {
     e.preventDefault()
@@ -36,7 +38,7 @@ export default function Contact() {
     <section className="section"><div className="wrap two">
       <div>
         <h2 className="h2">{t('contact.reachUs')}</h2>
-        {details.length ? <dl className="rows">{details.map(([k, d, href]) => <div key={k}><dt>{k}</dt><dd>{href ? <a href={href}>{d}</a> : d}</dd></div>)}</dl> : <p>{t('contact.useFormFallback')}</p>}
+        {details.length ? <dl className="rows">{details.map(([k, d, href, external]) => <div key={k}><dt>{k}</dt><dd>{href ? <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{d}</a> : d}</dd></div>)}</dl> : <p>{t('contact.useFormFallback')}</p>}
         <p className="reg-line">USDOT {COMPANY.usdot} · MC {COMPANY.mc}</p>
       </div>
       {done ? (

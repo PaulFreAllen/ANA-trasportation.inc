@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { COMPANY } from '../config.js'
+import { COMPANY, formatCompanyAddress, getCompanyMapsUrl } from '../config.js'
 import { useI18n } from '../i18n/I18nContext.jsx'
 import LanguagePopover from './LanguagePopover.jsx'
+import { SITE_URL, getRouteSeo } from '../seo.js'
 
 const dev = import.meta.env.DEV
 export const shown = (v, hint) => v || (dev ? hint : null)
@@ -17,10 +18,22 @@ export default function Layout() {
   useEffect(() => {
     window.scrollTo(0, 0)
     setOpen(false)
-    const canonical = document.querySelector('link[rel="canonical"]')
-    if (canonical) {
-      const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
-      canonical.setAttribute('href', `https://ana-transportation.us.com${cleanPath}`)
+    const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
+    const canonicalUrl = `${SITE_URL}${cleanPath}`
+    const seo = getRouteSeo(pathname)
+
+    const setMeta = (selector, attr, val) => {
+      const el = document.querySelector(selector)
+      if (el && val) el.setAttribute(attr, val)
+    }
+    setMeta('link[rel="canonical"]', 'href', canonicalUrl)
+    setMeta('meta[property="og:url"]', 'content', canonicalUrl)
+    if (seo) {
+      setMeta('meta[name="description"]', 'content', seo.description)
+      setMeta('meta[property="og:title"]', 'content', seo.title)
+      setMeta('meta[property="og:description"]', 'content', seo.description)
+      setMeta('meta[name="twitter:title"]', 'content', seo.title)
+      setMeta('meta[name="twitter:description"]', 'content', seo.description)
     }
   }, [pathname, search])
   useEffect(() => {
@@ -99,7 +112,15 @@ export default function Layout() {
             <nav className="f-nav" aria-label={t('nav.footerAria')}>
               <ul>{links.map(([to, l]) => <li key={to}><Link to={to}>{l}</Link></li>)}<li><Link to="/apply">{t('nav.apply')}</Link></li></ul>
             </nav>
-            <p className="f-reg">USDOT {COMPANY.usdot}<br />MC {COMPANY.mc}</p>
+            <div className="f-meta">
+              <p className="f-reg">USDOT {COMPANY.usdot}<br />MC {COMPANY.mc}</p>
+              <div className="f-contact">
+                {COMPANY.email && <p><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>}
+                {COMPANY.address?.street && (
+                  <p><a href={getCompanyMapsUrl(COMPANY.address)} target="_blank" rel="noopener noreferrer">{formatCompanyAddress(COMPANY.address, { includeCountry: false })}</a></p>
+                )}
+              </div>
+            </div>
           </div>
           <small>{t('footer.rights', { year: new Date().getFullYear(), company: COMPANY.name })}</small>
         </div>

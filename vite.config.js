@@ -2,41 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { ROUTE_SEO, SITE_URL } from './src/seo.js'
 
-const SITE_URL = 'https://ana-transportation.us.com'
-
-const ROUTES = [
-  {
-    path: 'about',
-    title: 'About | ANA Transportation Inc.',
-    description:
-      'Learn about ANA Transportation Inc. (USDOT 4302389, MC 1675753), a US trucking company with its own dispatch team hiring company drivers and owner-operators.',
-  },
-  {
-    path: 'drivers',
-    title: 'Company Drivers | ANA Transportation Inc.',
-    description:
-      'Explore company driver pay ($0.75 per mile or 32% of gross), solo and team weekly gross estimates, and upfront costs at ANA Transportation Inc.',
-  },
-  {
-    path: 'owner-operators',
-    title: 'Owner-Operators | ANA Transportation Inc.',
-    description:
-      'Partner with ANA Transportation Inc. as an owner-operator: 10% gross dispatch fee, street loads and dedicated lanes, and transparent monthly costs.',
-  },
-  {
-    path: 'contact',
-    title: 'Contact | ANA Transportation Inc.',
-    description:
-      'Contact the ANA Transportation Inc. team with questions about company driver pay, owner-operator dispatch terms, or the onboarding process.',
-  },
-  {
-    path: 'apply',
-    title: 'Apply | ANA Transportation Inc.',
-    description:
-      'Apply online for company driver or owner-operator opportunities with ANA Transportation Inc. (USDOT 4302389, MC 1675753).',
-  },
-]
+const ROUTES = ROUTE_SEO.filter(r => r.slug)
 
 function escapeHtml(str) {
   return str
@@ -47,7 +15,7 @@ function escapeHtml(str) {
 }
 
 function buildRouteHtml(template, route) {
-  const url = `${SITE_URL}/${route.path}`
+  const url = `${SITE_URL}/${route.slug}`
   const title = escapeHtml(route.title)
   const desc = escapeHtml(route.description)
 
@@ -95,8 +63,8 @@ function staticRoutesPlugin() {
 
       for (const route of ROUTES) {
         const html = buildRouteHtml(template, route)
-        fs.writeFileSync(path.join(distDir, `${route.path}.html`), html)
-        const dir = path.join(distDir, route.path)
+        fs.writeFileSync(path.join(distDir, `${route.slug}.html`), html)
+        const dir = path.join(distDir, route.slug)
         fs.mkdirSync(dir, { recursive: true })
         fs.writeFileSync(path.join(dir, 'index.html'), html)
       }

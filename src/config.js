@@ -4,9 +4,30 @@ export const COMPANY = {
   usdot: '4302389',
   mc: '1675753',
   phone: '',    // e.g. '(555) 000-0000'
-  email: '',    // e.g. 'hr@yourdomain.com'
-  address: '',
+  email: 'anatransportation2024@gmail.com',
+  address: {
+    street: '9417 Kirkwood Rd, Unit B',
+    city: 'Philadelphia',
+    state: 'PA',
+    postalCode: '19114',
+    country: 'US',
+  },
   hours: '',    // e.g. 'Mon-Fri 8am-6pm'
+}
+
+export function formatCompanyAddress(address = COMPANY.address, { includeCountry = true } = {}) {
+  if (!address || !address.street) return ''
+  const cityLine = [address.city, [address.state, address.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+  const parts = [address.street, cityLine]
+  if (includeCountry && address.country) {
+    parts.push(address.country === 'US' ? 'United States' : address.country)
+  }
+  return parts.filter(Boolean).join(', ')
+}
+
+export function getCompanyMapsUrl(address = COMPANY.address) {
+  const query = formatCompanyAddress(address, { includeCountry: true })
+  return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : null
 }
 
 // Weekly gross figures reflect loads paying $3.00 per mile (3 RPM).
